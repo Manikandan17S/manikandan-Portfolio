@@ -1,75 +1,54 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Eye, ExternalLink, Github, Hand, Layers, ScanLine, Search, Send, Smile, Wallet, X, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { projectCategories, projects, type Project, type ProjectCategory } from '../data/profile';
-import { EASE, Reveal, SectionHeading, spotlightMove, useTilt } from './ui';
-
-const ICONS: Record<Project['icon'], LucideIcon> = {
-  layers: Layers,
-  search: Search,
-  smile: Smile,
-  eye: Eye,
-  hand: Hand,
-  scan: ScanLine,
-  wallet: Wallet,
-  send: Send,
-};
+import { EASE, Icon3D, Reveal, SectionHeading } from './ui';
 
 type Filter = 'All' | ProjectCategory;
 
+const iconLink = 'grid h-9 w-9 place-items-center rounded-[10px] border border-line text-secondary transition-colors hover:bg-raised hover:text-ink';
+
 function Card({ p, wide, onOpen }: { p: Project; wide: boolean; onOpen: (p: Project, el: HTMLElement) => void }) {
-  const tilt = useTilt<HTMLDivElement>(5);
-  const Icon = ICONS[p.icon];
+  const max = wide ? 6 : 4;
   return (
-    <div ref={tilt} onMouseMove={spotlightMove} className="spotlight card lift group relative flex h-full flex-col overflow-hidden" data-cursor="Open">
-      <div className={`relative overflow-hidden border-b border-line ${wide ? 'h-52' : 'h-40'}`}>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-70 transition-opacity duration-500 group-hover:opacity-100"
-          style={{
-            background: 'radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--a1) 35%, transparent), transparent 60%), radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--a2) 25%, transparent), transparent 60%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-[0.12]"
-          style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1px)', backgroundSize: '18px 18px' }}
-        />
-        <Icon aria-hidden="true" className="absolute -bottom-6 -right-4 h-40 w-40 text-white/[0.07] transition-transform duration-700 ease-expo group-hover:-translate-y-2 group-hover:rotate-[-6deg]" strokeWidth={1} />
-        <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-4">
-          <div>
-            <div className="font-display text-5xl font-semibold leading-none tracking-tight md:text-6xl">{p.metric.value}</div>
-            <div className="mt-1.5 max-w-[14rem] font-mono text-[11px] uppercase tracking-wider text-ink/70">{p.metric.label}</div>
-          </div>
-          <span className="chip !bg-black/30 backdrop-blur">{p.category}</span>
+    <div className="card group relative flex h-full flex-col overflow-hidden transition-colors duration-200 hover:border-ink/15">
+      <div className={`relative flex items-end justify-between gap-4 border-b border-line bg-deep px-5 pb-5 md:px-6 ${wide ? 'h-52' : 'h-44'}`}>
+        <Icon3D name={p.icon} size={wide ? 144 : 112} className={`absolute right-4 top-4 ${wide ? 'h-36 w-36' : 'h-28 w-28'}`} />
+        <div className="relative">
+          <div className="text-5xl font-medium leading-none tracking-[-0.03em] tabular-nums">{p.metric.value}</div>
+          <div className="mt-2 max-w-[14rem] text-sm text-secondary">{p.metric.label}</div>
         </div>
       </div>
 
       <div className="flex flex-1 flex-col p-5 md:p-6">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-a2">{p.tagline}</p>
-        <h3 className="mt-2 font-display text-xl font-semibold tracking-tight md:text-2xl">{p.title}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{p.summary}</p>
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {p.stack.slice(0, wide ? 6 : 4).map((s) => (
+        <p className="flex items-center gap-2 font-mono text-xs text-muted">
+          {p.category}
+          <span aria-hidden="true">·</span>
+          {p.tagline}
+        </p>
+        <h3 className="mt-2 text-xl font-medium tracking-[-0.01em] md:text-2xl">{p.title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-secondary">{p.summary}</p>
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {p.stack.slice(0, max).map((s) => (
             <span key={s} className="chip">
               {s}
             </span>
           ))}
-          {p.stack.length > (wide ? 6 : 4) && <span className="chip">+{p.stack.length - (wide ? 6 : 4)}</span>}
+          {p.stack.length > max && <span className="chip">+{p.stack.length - max}</span>}
         </div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-6">
           <span className="inline-flex items-center gap-1 text-sm font-medium text-ink">
-            Case details <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            Case details <ArrowUpRight className="h-4 w-4 text-muted transition-colors group-hover:text-ink" strokeWidth={1.5} />
           </span>
           <div className="relative z-10 flex gap-2">
             {p.links?.github && (
-              <a href={p.links.github} target="_blank" rel="noreferrer" aria-label={`${p.title} on GitHub`} className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-a2 hover:text-ink">
-                <Github className="h-4 w-4" />
+              <a href={p.links.github} target="_blank" rel="noreferrer" aria-label={`${p.title} on GitHub`} className={iconLink}>
+                <Github className="h-4 w-4" strokeWidth={1.5} />
               </a>
             )}
             {p.links?.live && (
-              <a href={p.links.live} target="_blank" rel="noreferrer" aria-label={`${p.title} live demo`} className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-a2 hover:text-ink">
-                <ExternalLink className="h-4 w-4" />
+              <a href={p.links.live} target="_blank" rel="noreferrer" aria-label={`${p.title} live demo`} className={iconLink}>
+                <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
               </a>
             )}
           </div>
@@ -83,7 +62,6 @@ function Card({ p, wide, onOpen }: { p: Project; wide: boolean; onOpen: (p: Proj
 
 function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const Icon = ICONS[p.icon];
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -96,32 +74,32 @@ function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <motion.div className="fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+    <motion.div className="fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+      <div className="absolute inset-0 bg-black/70" onClick={onClose} aria-hidden="true" />
       <motion.div
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-title"
-        className="relative max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-line bg-[#0c0c14] sm:rounded-3xl"
-        initial={{ y: 40, opacity: 0, scale: 0.98 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
-        exit={{ y: 30, opacity: 0, scale: 0.98 }}
-        transition={{ duration: 0.5, ease: EASE }}
+        className="relative max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-t-[20px] border border-line bg-card sm:rounded-[20px]"
+        initial={{ y: 12, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 8, opacity: 0 }}
+        transition={{ duration: 0.3, ease: EASE }}
       >
-        <div className="relative overflow-hidden border-b border-line p-6 md:p-8" style={{ background: 'radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--a1) 30%, transparent), transparent 60%)' }}>
-          <Icon aria-hidden="true" className="absolute -right-6 -top-6 h-44 w-44 text-white/[0.06]" strokeWidth={1} />
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close details" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-line bg-black/30 hover:border-a2">
-            <X className="h-4 w-4" />
+        <div className="relative border-b border-line bg-deep p-6 md:p-8">
+          <Icon3D name={p.icon} size={128} className="absolute bottom-4 right-16 hidden h-32 w-32 sm:block" />
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close details" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-[10px] border border-line text-secondary transition-colors hover:bg-raised hover:text-ink">
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-a2">
+          <p className="font-mono text-xs text-muted">
             {p.category} · {p.tagline}
           </p>
-          <h3 id="project-title" className="mt-3 pr-12 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+          <h3 id="project-title" className="mt-3 pr-12 text-3xl font-medium tracking-[-0.02em] sm:pr-48 md:text-4xl">
             {p.title}
           </h3>
           <div className="mt-6 flex items-baseline gap-3">
-            <span className="font-display text-5xl font-semibold tracking-tight">{p.metric.value}</span>
-            <span className="text-sm text-muted">{p.metric.label}</span>
+            <span className="text-5xl font-medium tracking-[-0.03em] tabular-nums">{p.metric.value}</span>
+            <span className="text-sm text-secondary">{p.metric.label}</span>
           </div>
         </div>
         <div className="space-y-8 p-6 md:p-8">
@@ -130,13 +108,13 @@ function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
             <ul className="space-y-3">
               {p.bullets.map((b) => (
                 <li key={b} className="flex gap-3 leading-relaxed text-ink/90">
-                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--a2)' }} />
+                  <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-muted" />
                   {b}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-2xl border border-line bg-white/[0.03] p-5">
+          <div className="rounded-xl border border-line bg-deep p-5">
             <h4 className="kicker mb-2">Why it’s built this way</h4>
             <p className="leading-relaxed">{p.why}</p>
           </div>
@@ -144,7 +122,7 @@ function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
             <h4 className="kicker mb-3">Tech stack</h4>
             <div className="flex flex-wrap gap-2">
               {p.stack.map((s) => (
-                <span key={s} className="chip !text-xs">
+                <span key={s} className="chip">
                   {s}
                 </span>
               ))}
@@ -152,19 +130,19 @@ function Modal({ p, onClose }: { p: Project; onClose: () => void }) {
           </div>
           {(p.links?.github || p.links?.live) && (
             <div className="flex flex-wrap gap-3">
-              {p.links?.github && (
-                <a href={p.links.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                  <Github className="h-4 w-4" /> View code
-                </a>
-              )}
               {p.links?.live && (
                 <a href={p.links.live} target="_blank" rel="noreferrer" className="btn btn-primary">
-                  Live demo <ExternalLink className="h-4 w-4" />
+                  Live demo <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
+                </a>
+              )}
+              {p.links?.github && (
+                <a href={p.links.github} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                  <Github className="h-4 w-4" strokeWidth={1.5} /> View code
                 </a>
               )}
             </div>
           )}
-          {!p.links && <p className="text-sm text-muted">Source is private. Happy to walk through it in an interview.</p>}
+          {!p.links && <p className="text-sm text-secondary">Source is private. Happy to walk through it in an interview.</p>}
         </div>
       </motion.div>
     </motion.div>
@@ -190,15 +168,11 @@ export default function Projects() {
         <SectionHeading
           index="02"
           kicker="Selected work"
-          title={
-            <>
-              AI products I’ve <span className="text-gradient">designed, built & shipped</span>.
-            </>
-          }
+          title="AI products I’ve designed, built and shipped"
           intro="Generative AI, deep learning and computer vision, mostly offline and privacy-first. Open any card for the full case details."
         />
 
-        <Reveal className="mb-8 flex flex-wrap gap-2" y={12}>
+        <Reveal className="mb-8 flex flex-wrap gap-2">
           {filters.map((f) => {
             const count = f === 'All' ? projects.length : projects.filter((p) => p.category === f).length;
             const active = filter === f;
@@ -208,18 +182,16 @@ export default function Projects() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(f)}
-                className={`relative rounded-full border px-4 py-2 text-sm transition-colors duration-300 ${active ? 'border-transparent text-[#0b0b12]' : 'border-line text-muted hover:text-ink'}`}
+                className={`flex h-9 items-center gap-2 rounded-[10px] border px-3 text-sm transition-colors duration-200 ${active ? 'border-ink/15 bg-raised text-ink' : 'border-line text-secondary hover:text-ink'}`}
               >
-                {active && <motion.span layoutId="filter-pill" className="absolute inset-0 -z-0 rounded-full" style={{ backgroundImage: 'linear-gradient(100deg, var(--a1), var(--a2))' }} transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
-                <span className="relative">
-                  {f} <span className="font-mono text-[11px] opacity-70">{count}</span>
-                </span>
+                {f}
+                <span className={`font-mono text-xs tabular-nums ${active ? 'text-accent' : 'text-muted'}`}>{count}</span>
               </button>
             );
           })}
         </Reveal>
 
-        <motion.div layout={!reduced} className="grid gap-5 md:grid-cols-6">
+        <motion.div layout={!reduced} className="grid gap-4 md:grid-cols-6">
           <AnimatePresence mode="popLayout">
             {list.map((p, i) => {
               const wide = !!p.featured && filter === 'All';
@@ -227,10 +199,10 @@ export default function Projects() {
                 <motion.div
                   key={p.id}
                   layout={!reduced}
-                  initial={reduced ? false : { opacity: 0, y: 24 }}
+                  initial={reduced ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.6, ease: EASE, delay: i * 0.04 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4, ease: EASE, delay: i * 0.03 }}
                   className={wide ? 'md:col-span-3' : 'md:col-span-3 lg:col-span-2'}
                 >
                   <Card
@@ -248,9 +220,9 @@ export default function Projects() {
         </motion.div>
 
         <Reveal className="mt-10 flex justify-center">
-          <a href="https://github.com/Manikandan17S" target="_blank" rel="noreferrer" className="btn btn-ghost group">
-            <Github className="h-4 w-4" /> More on GitHub
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <a href="https://github.com/Manikandan17S" target="_blank" rel="noreferrer" className="btn btn-ghost">
+            <Github className="h-4 w-4" strokeWidth={1.5} /> More on GitHub
+            <ArrowUpRight className="h-4 w-4 text-muted" strokeWidth={1.5} />
           </a>
         </Reveal>
       </div>

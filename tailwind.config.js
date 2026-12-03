@@ -4,17 +4,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         bg: 'var(--bg)',
-        ink: 'rgb(237 237 243 / <alpha-value>)',
-        muted: 'rgb(157 157 179 / <alpha-value>)',
+        deep: 'var(--deep)',
+        card: 'var(--card)',
+        raised: 'var(--raised)',
+        ink: 'rgb(239 233 222 / <alpha-value>)',
+        secondary: 'rgb(170 163 152 / <alpha-value>)',
+        muted: 'rgb(138 132 122 / <alpha-value>)',
         line: 'var(--line)',
-        a1: 'var(--a1)',
-        a2: 'var(--a2)',
+        accent: 'var(--accent)',
       },
       transitionTimingFunction: {
         expo: 'cubic-bezier(0.16, 1, 0.3, 1)',

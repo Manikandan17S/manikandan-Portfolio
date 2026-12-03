@@ -16,10 +16,9 @@ type Layout = {
   order: Float32Array; // 0..1 per node, used to stagger the morph
 };
 
-const PALETTE = {
-  developer: [new THREE.Color('#8b5cf6'), new THREE.Color('#22d3ee')],
-  trainer: [new THREE.Color('#f59e0b'), new THREE.Color('#f43f5e')],
-};
+// Matte ceramic beads on neutral threads; the mode's accent marks only signals and nodes they reach.
+const CERAMIC = new THREE.Color('#e9e3d7');
+const ACCENT = { developer: new THREE.Color('#e0a04a'), trainer: new THREE.Color('#e07a5f') };
 
 function mulberry32(seed: number) {
   return () => {
@@ -162,10 +161,15 @@ const vert = /* glsl */ `
 const frag = /* glsl */ `
   varying vec3 vColor;
   void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float core = smoothstep(0.5, 0.0, d);
-    float a = pow(core, 1.8);
-    gl_FragColor = vec4(vColor * a, a);
+    // shade each point as a small lit sphere (key light from top-left) instead of a glow sprite
+    vec2 p = gl_PointCoord * 2.0 - 1.0;
+    float r2 = dot(p, p);
+    if (r2 > 1.0) discard;
+    vec3 n = vec3(p.x, -p.y, sqrt(1.0 - r2));
+    float diff = max(dot(n, normalize(vec3(-0.55, 0.6, 0.6))), 0.0);
+    float spec = pow(max(dot(reflect(-normalize(vec3(-0.55, 0.6, 0.6)), n), vec3(0.0, 0.0, 1.0)), 0.0), 24.0);
+    float edge = 1.0 - smoothstep(0.82, 1.0, r2);
+    gl_FragColor = vec4(vColor * (0.28 + 0.8 * diff) + spec * 0.18, edge);
   }
 `;
 
@@ -194,7 +198,7 @@ export default function NeuralScene() {
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch {
-      return; // no WebGL: the CSS aurora behind the hero is the fallback
+      return; // no WebGL: the hero stays text-only
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     renderer.setPixelRatio(dpr);
@@ -226,8 +230,6 @@ export default function NeuralScene() {
       fragmentShader: frag,
       uniforms: { uPixelRatio: { value: dpr } },
       transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
     });
     const points = new THREE.Points(nodeGeo, pointMat);
     group.add(points);
@@ -249,6 +251,7 @@ export default function NeuralScene() {
       blending: THREE.AdditiveBlending,
     });
     const lines = new THREE.LineSegments(lineGeo, lineMat);
+    lines.renderOrder = -1; // threads first, beads on top
     group.add(lines);
 
     // ---- signals travelling along edges
@@ -356,10 +359,9 @@ export default function NeuralScene() {
     let raf = 0;
     let last = performance.now();
     let elapsed = 0;
-    const colA = new THREE.Color();
-    const colB = new THREE.Color();
+    const accent = new THREE.Color();
     const c = new THREE.Color();
-    const baseSize = small ? 11 : 9;
+    const baseSize = small ? 6.5 : 5.5;
 
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
@@ -370,9 +372,7 @@ export default function NeuralScene() {
       const target = modeRef.current;
       if (reduced) morph = target;
       else morph += Math.sign(target - morph) * Math.min(Math.abs(target - morph), dt / 1.7);
-      const pal = morph > 0.5 ? PALETTE.trainer : PALETTE.developer;
-      const palOther = morph > 0.5 ? PALETTE.developer : PALETTE.trainer;
-      const palMix = morph > 0.5 ? 1 - morph : morph; // 0 at settled state
+      accent.copy(ACCENT.developer).lerp(ACCENT.trainer, morph);
 
       mouse.x += (mouse.tx - mouse.x) * 0.05;
       mouse.y += (mouse.ty - mouse.y) * 0.05;
@@ -406,18 +406,12 @@ export default function NeuralScene() {
         nodePos[i3 + 1] = y;
         nodePos[i3 + 2] = z;
         energy[i] *= reduced ? 0 : 0.94;
-        const tA = A.order[i];
-        const tB = B.order[i];
-        const t = tA * (1 - m) + tB * m;
-        colA.copy(pal[0]).lerp(pal[1], t);
-        colB.copy(palOther[0]).lerp(palOther[1], t);
-        c.copy(colA).lerp(colB, palMix);
-        const glow = 0.55 + energy[i] * 0.6;
-        nodeCol[i3] = c.r * glow;
-        nodeCol[i3 + 1] = c.g * glow;
-        nodeCol[i3 + 2] = c.b * glow;
         const isRoot = m > 0.5 && i === B.sources[0];
-        nodeSize[i] = baseSize * (1 + energy[i] * 0.9) * (isRoot ? 2.2 : 1);
+        c.copy(CERAMIC).lerp(accent, isRoot ? 1 : Math.min(1, energy[i]));
+        nodeCol[i3] = c.r;
+        nodeCol[i3 + 1] = c.g;
+        nodeCol[i3 + 2] = c.b;
+        nodeSize[i] = baseSize * (1 + Math.min(energy[i], 1.5) * 0.3) * (isRoot ? 2 : 1);
       }
 
       // edges
@@ -432,7 +426,7 @@ export default function NeuralScene() {
         linePos[o + 5] = nodePos[b * 3 + 2];
         for (let k = 0; k < 2; k++) {
           const n = k === 0 ? a : b;
-          const e = 1 + energy[n] * 1.2;
+          const e = 0.3 * (1 + Math.min(energy[n], 1) * 0.8);
           lineCol[o + k * 3] = nodeCol[n * 3] * alpha * e;
           lineCol[o + k * 3 + 1] = nodeCol[n * 3 + 1] * alpha * e;
           lineCol[o + k * 3 + 2] = nodeCol[n * 3 + 2] * alpha * e;
@@ -458,7 +452,7 @@ export default function NeuralScene() {
           if (dx * dx + dy * dy < hoverR * hoverR * 0.55) {
             const o = s * 6;
             linePos.set([world.x, world.y, 0, nodePos[i * 3], nodePos[i * 3 + 1], nodePos[i * 3 + 2]], o);
-            lineCol.set([0.9, 0.9, 1, nodeCol[i * 3] * 0.6, nodeCol[i * 3 + 1] * 0.6, nodeCol[i * 3 + 2] * 0.6], o);
+            lineCol.set([0.35, 0.34, 0.32, nodeCol[i * 3] * 0.3, nodeCol[i * 3 + 1] * 0.3, nodeCol[i * 3 + 2] * 0.3], o);
             s++;
             linked++;
           }
@@ -490,10 +484,10 @@ export default function NeuralScene() {
         sigPos[i * 3] = nodePos[a] + (nodePos[b] - nodePos[a]) * sg.t;
         sigPos[i * 3 + 1] = nodePos[a + 1] + (nodePos[b + 1] - nodePos[a + 1]) * sg.t;
         sigPos[i * 3 + 2] = nodePos[a + 2] + (nodePos[b + 2] - nodePos[a + 2]) * sg.t;
-        sigCol[i * 3] = 1;
-        sigCol[i * 3 + 1] = 1;
-        sigCol[i * 3 + 2] = 1;
-        sigSize[i] = baseSize * 0.9;
+        sigCol[i * 3] = accent.r;
+        sigCol[i * 3 + 1] = accent.g;
+        sigCol[i * 3 + 2] = accent.b;
+        sigSize[i] = baseSize * 0.8;
       }
       sigGeo.attributes.position.needsUpdate = true;
       sigGeo.attributes.aColor.needsUpdate = true;

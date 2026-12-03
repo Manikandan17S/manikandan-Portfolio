@@ -368,7 +368,6 @@ export const skillGroups = [
   },
 ];
 
-export const marquee = ['Python', 'PyTorch', 'TensorFlow', 'LangChain', 'Hugging Face', 'Ollama', 'llama.cpp', 'RAG', 'AI Agents', 'ChromaDB', 'FAISS', 'OpenCV', 'MediaPipe', 'Stable Diffusion', 'Flask', 'React', 'Power BI', 'Scikit-learn'];
 
 export const certifications = [
   { name: 'Artificial Intelligence Compliance Professional (AICP)', issuer: 'EXIN', note: 'AI ethics, risk & governance' },

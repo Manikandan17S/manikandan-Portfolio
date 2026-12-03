@@ -1,7 +1,10 @@
 import { useInView, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { stats } from '../data/profile';
-import { Reveal } from './ui';
+import { Icon3D, Reveal } from './ui';
+
+// Same order as stats in profile.ts
+const ICONS = ['cap', 'clipboard', 'group', 'chip', 'mic'];
 
 function Counter({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -27,21 +30,24 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
   return (
     <span ref={ref} className="tabular-nums">
       {n}
-      <span className="text-a2">{suffix}</span>
+      <span className="text-muted">{suffix}</span>
     </span>
   );
 }
 
 export default function Stats() {
   return (
-    <section id="stats" aria-label="Highlights" className="relative z-10 border-y border-line bg-white/[0.015]">
-      <div className="mx-auto grid max-w-site grid-cols-2 gap-px px-5 md:grid-cols-5 md:px-8">
+    <section id="stats" aria-label="Highlights" className="relative z-10 border-y border-line bg-deep">
+      <div className="mx-auto grid max-w-site grid-cols-2 gap-x-6 px-5 md:grid-cols-5 md:px-8">
         {stats.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.06} className={`py-8 md:py-10 ${i === stats.length - 1 ? 'col-span-2 md:col-span-1' : ''}`}>
-            <div className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
+          <Reveal key={s.label} delay={i * 0.04} className={`flex items-center gap-4 py-8 md:py-10 ${i === stats.length - 1 ? 'col-span-2 md:col-span-1' : ''}`}>
+            <Icon3D name={ICONS[i]} size={64} className="h-16 w-16 shrink-0" />
+            <div>
+            <div className="text-4xl font-medium tracking-[-0.02em]">
               <Counter value={s.value} suffix={s.suffix} />
             </div>
-            <p className="mt-2 max-w-[12rem] text-sm text-muted">{s.label}</p>
+            <p className="mt-1 max-w-[12rem] text-sm text-secondary">{s.label}</p>
+            </div>
           </Reveal>
         ))}
       </div>

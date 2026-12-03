@@ -2,7 +2,6 @@ import { MotionConfig } from 'framer-motion';
 import About from './components/About';
 import Certifications from './components/Certifications';
 import Contact from './components/Contact';
-import Cursor from './components/Cursor';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import Journey from './components/Journey';
@@ -17,11 +16,10 @@ function App() {
   return (
     <ModeProvider>
       <MotionConfig reducedMotion="user">
-        <div className="grain relative min-h-screen overflow-x-clip">
-          <a href="#about" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+        <div className="relative min-h-screen overflow-x-clip">
+          <a href="#about" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-[10px] focus:bg-ink focus:px-4 focus:py-2 focus:text-bg">
             Skip to content
           </a>
-          <Cursor />
           <Navbar />
           <main>
             <Hero />
